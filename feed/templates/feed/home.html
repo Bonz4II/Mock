@@ -1,0 +1,70 @@
+{% extends 'feed/base.html' %}
+
+{% block title %}{{ page_title }} - FeedSite{% endblock %}
+
+{% block header_title %}{{ page_title }}{% endblock %}
+{% block header_subtitle %}Discover what's happening right now{% endblock %}
+
+{% block content %}
+    {% if posts %}
+        {% for post in posts %}
+            <div class="post">
+                <div class="post-header">
+                    <div class="author-avatar">
+                        {{ post.author.first_name.0|default:post.author.username.0|upper }}
+                    </div>
+                    <div class="post-meta">
+                        <div class="post-author">
+                            {% if post.author.first_name %}
+                                {{ post.author.first_name }} {{ post.author.last_name }}
+                            {% else %}
+                                {{ post.author.username }}
+                            {% endif %}
+                        </div>
+                        <div class="post-time">{{ post.get_time_since_posted }}</div>
+                    </div>
+                </div>
+                
+                <h2 class="post-title">{{ post.title }}</h2>
+                
+                {% if post.image %}
+                    <img src="{{ post.image }}" alt="{{ post.title }}" class="post-image">
+                {% endif %}
+                
+                <div class="post-content">
+                    {{ post.content|linebreaks }}
+                </div>
+                
+                <div class="post-footer">
+                    <button class="like-button">
+                        ❤️ {{ post.likes }} Like{{ post.likes|pluralize }}
+                    </button>
+                </div>
+            </div>
+        {% endfor %}
+        
+        <!-- Pagination -->
+        {% if posts.has_other_pages %}
+            <div class="pagination">
+                {% if posts.has_previous %}
+                    <a href="?page=1">&laquo; First</a>
+                    <a href="?page={{ posts.previous_page_number }}">Previous</a>
+                {% endif %}
+                
+                <span class="current">
+                    Page {{ posts.number }} of {{ posts.paginator.num_pages }}
+                </span>
+                
+                {% if posts.has_next %}
+                    <a href="?page={{ posts.next_page_number }}">Next</a>
+                    <a href="?page={{ posts.paginator.num_pages }}">Last &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="no-posts">
+            <h3>No posts yet!</h3>
+            <p>Be the first to share something amazing.</p>
+        </div>
+    {% endif %}
+{% endblock %}
