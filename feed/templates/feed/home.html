@@ -6,6 +6,12 @@
 {% block header_subtitle %}Discover what's happening right now{% endblock %}
 
 {% block content %}
+    <div class="create-post-section">
+        <a href="{% url 'feed:create_post' %}" class="create-post-btn">
+            ✨ Create New Post
+        </a>
+    </div>
+    
     {% if posts %}
         {% for post in posts %}
             <div class="post">
@@ -15,11 +21,13 @@
                     </div>
                     <div class="post-meta">
                         <div class="post-author">
-                            {% if post.author.first_name %}
-                                {{ post.author.first_name }} {{ post.author.last_name }}
-                            {% else %}
-                                {{ post.author.username }}
-                            {% endif %}
+                            <a href="{% url 'feed:user_profile' post.author.username %}" class="author-link">
+                                {% if post.author.first_name %}
+                                    {{ post.author.first_name }} {{ post.author.last_name }}
+                                {% else %}
+                                    {{ post.author.username }}
+                                {% endif %}
+                            </a>
                         </div>
                         <div class="post-time">{{ post.get_time_since_posted }}</div>
                     </div>
@@ -36,8 +44,8 @@
                 </div>
                 
                 <div class="post-footer">
-                    <button class="like-button">
-                        ❤️ {{ post.likes }} Like{{ post.likes|pluralize }}
+                    <button class="like-button" onclick="likePost({{ post.id }}, this)">
+                        ❤️ <span class="like-count">{{ post.likes }}</span> Like<span class="like-plural">{{ post.likes|pluralize }}</span>
                     </button>
                 </div>
             </div>
