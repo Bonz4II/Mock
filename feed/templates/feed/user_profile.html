@@ -1,0 +1,191 @@
+{% extends 'feed/base.html' %}
+
+{% block title %}{{ page_title }} - FeedSite{% endblock %}
+
+{% block header_title %}{{ page_title }}{% endblock %}
+{% block header_subtitle %}
+    {% if profile_user.first_name %}
+        {{ profile_user.first_name }} {{ profile_user.last_name }}
+    {% else %}
+        @{{ profile_user.username }}
+    {% endif %}
+    • {{ posts.paginator.count }} post{{ posts.paginator.count|pluralize }}
+{% endblock %}
+
+{% block content %}
+    <div class="profile-info">
+        <div class="profile-avatar">
+            {{ profile_user.first_name.0|default:profile_user.username.0|upper }}
+        </div>
+        <div class="profile-details">
+            <h2 class="profile-name">
+                {% if profile_user.first_name %}
+                    {{ profile_user.first_name }} {{ profile_user.last_name }}
+                {% else %}
+                    {{ profile_user.username }}
+                {% endif %}
+            </h2>
+            <p class="profile-username">@{{ profile_user.username }}</p>
+            <p class="profile-stats">
+                <span class="stat">
+                    <strong>{{ posts.paginator.count }}</strong> post{{ posts.paginator.count|pluralize }}
+                </span>
+                <span class="stat">
+                    <strong>{{ profile_user.date_joined|date:"M Y" }}</strong> joined
+                </span>
+            </p>
+        </div>
+    </div>
+    
+    <div class="profile-posts">
+        <h3 class="section-title">Posts by {{ profile_user.get_full_name|default:profile_user.username }}</h3>
+        
+        {% if posts %}
+            {% for post in posts %}
+                <div class="post">
+                    <div class="post-header">
+                        <div class="author-avatar">
+                            {{ post.author.first_name.0|default:post.author.username.0|upper }}
+                        </div>
+                        <div class="post-meta">
+                            <div class="post-author">
+                                {% if post.author.first_name %}
+                                    {{ post.author.first_name }} {{ post.author.last_name }}
+                                {% else %}
+                                    {{ post.author.username }}
+                                {% endif %}
+                            </div>
+                            <div class="post-time">{{ post.get_time_since_posted }}</div>
+                        </div>
+                    </div>
+                    
+                    <h2 class="post-title">{{ post.title }}</h2>
+                    
+                    {% if post.image %}
+                        <img src="{{ post.image }}" alt="{{ post.title }}" class="post-image">
+                    {% endif %}
+                    
+                    <div class="post-content">
+                        {{ post.content|linebreaks }}
+                    </div>
+                    
+                    <div class="post-footer">
+                        <button class="like-button" onclick="likePost({{ post.id }}, this)">
+                            ❤️ <span class="like-count">{{ post.likes }}</span> Like<span class="like-plural">{{ post.likes|pluralize }}</span>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+            
+            <!-- Pagination -->
+            {% if posts.has_other_pages %}
+                <div class="pagination">
+                    {% if posts.has_previous %}
+                        <a href="?page=1">&laquo; First</a>
+                        <a href="?page={{ posts.previous_page_number }}">Previous</a>
+                    {% endif %}
+                    
+                    <span class="current">
+                        Page {{ posts.number }} of {{ posts.paginator.num_pages }}
+                    </span>
+                    
+                    {% if posts.has_next %}
+                        <a href="?page={{ posts.next_page_number }}">Next</a>
+                        <a href="?page={{ posts.paginator.num_pages }}">Last &raquo;</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="no-posts">
+                <h3>No posts yet!</h3>
+                <p>{{ profile_user.get_full_name|default:profile_user.username }} hasn't shared anything yet.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <style>
+        .profile-info {
+            background: #fff;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+        
+        .profile-details {
+            flex: 1;
+        }
+        
+        .profile-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .profile-username {
+            color: #888;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        
+        .profile-stats {
+            display: flex;
+            gap: 25px;
+            margin: 0;
+        }
+        
+        .stat {
+            color: #666;
+        }
+        
+        .stat strong {
+            color: #333;
+        }
+        
+        .profile-posts {
+            margin-top: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-stats {
+                justify-content: center;
+            }
+            
+            .profile-name {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+{% endblock %}

@@ -5,13 +5,18 @@ A modern Django website with a beautiful home feed page featuring posts from use
 ## Features
 
 - 🎨 Modern, responsive UI with gradient backgrounds and smooth animations
-- 📱 Mobile-friendly design
-- 👥 User profiles with avatars
+- 📱 Mobile-friendly design with responsive navigation
+- 👥 User profiles with avatars and clickable author links
 - 📝 Rich post content with images
 - ⏰ Time-since-posted display
-- ❤️ Like functionality
+- ❤️ Interactive AJAX like functionality with loading animations
+- ✨ Post creation form with validation
+- 🔗 User profile pages showing individual user posts
 - 📄 Pagination for better performance
 - 🔧 Admin interface for content management
+- 🎯 Fixed navigation bar with smooth transitions
+- 💫 Toast notifications for user feedback
+- 🎭 Beautiful hover effects and animations
 
 ## Quick Start
 
@@ -27,6 +32,7 @@ A modern Django website with a beautiful home feed page featuring posts from use
 
 3. **Visit the website:**
    - Home Feed: http://127.0.0.1:8000/
+   - Create Post: http://127.0.0.1:8000/create/
    - Admin Panel: http://127.0.0.1:8000/admin/
 
 ## Admin Access
@@ -39,9 +45,15 @@ A modern Django website with a beautiful home feed page featuring posts from use
 ```
 feedsite/
 ├── feed/                 # Main app
-│   ├── models.py        # Post model
-│   ├── views.py         # Feed views
+│   ├── models.py        # Post model with time utilities
+│   ├── views.py         # Feed views, post creation, user profiles
+│   ├── forms.py         # Django forms for post creation
+│   ├── urls.py          # URL routing
 │   ├── templates/       # HTML templates
+│   │   ├── base.html    # Base template with navigation
+│   │   ├── home.html    # Home feed template
+│   │   ├── create_post.html # Post creation form
+│   │   └── user_profile.html # User profile page
 │   └── admin.py         # Admin configuration
 ├── feedsite/            # Project settings
 ├── manage.py            # Django management

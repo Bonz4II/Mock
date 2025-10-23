@@ -16,6 +16,59 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             color: #333;
+            padding-top: 80px;
+        }
+        
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+        
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
         }
 
         .container {
@@ -99,6 +152,17 @@
             color: #333;
             margin-bottom: 2px;
         }
+        
+        .author-link {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        
+        .author-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
 
         .post-time {
             color: #888;
@@ -150,6 +214,32 @@
             transform: scale(1.05);
             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
+        
+        .like-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .like-button.loading {
+            position: relative;
+        }
+        
+        .like-button.loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            margin: auto;
+            border: 2px solid transparent;
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
 
         .pagination {
             text-align: center;
@@ -187,8 +277,54 @@
             font-size: 1.1rem;
             padding: 40px;
         }
+        
+        .create-post-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .create-post-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .create-post-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
 
         @media (max-width: 768px) {
+            body {
+                padding-top: 70px;
+            }
+            
+            .nav-container {
+                height: 60px;
+                padding: 0 15px;
+            }
+            
+            .nav-brand {
+                font-size: 1.3rem;
+            }
+            
+            .nav-links {
+                gap: 15px;
+            }
+            
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+            
             .container {
                 padding: 15px;
             }
@@ -197,13 +333,45 @@
                 font-size: 2rem;
             }
             
+            .header p {
+                font-size: 1rem;
+            }
+            
             .post {
                 padding: 20px;
+            }
+            
+            .post-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .author-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            
+            .create-post-btn {
+                padding: 12px 25px;
+                font-size: 1rem;
             }
         }
     </style>
 </head>
 <body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{% url 'feed:home' %}" class="nav-brand">🌟 FeedSite</a>
+            <div class="nav-links">
+                <a href="{% url 'feed:home' %}" class="nav-link">Home</a>
+                <a href="{% url 'feed:create_post' %}" class="nav-link">Create Post</a>
+                <a href="/admin/" class="nav-link" target="_blank">Admin</a>
+            </div>
+        </div>
+    </nav>
+    
     <div class="container">
         <div class="header">
             <h1>{% block header_title %}FeedSite{% endblock %}</h1>
@@ -215,5 +383,84 @@
             {% endblock %}
         </div>
     </div>
+    
+    <script>
+        function likePost(postId, button) {
+            // Disable button and add loading state
+            button.disabled = true;
+            button.classList.add('loading');
+            
+            fetch(`/like/${postId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update the like count
+                    const likeCount = button.querySelector('.like-count');
+                    const likePlural = button.querySelector('.like-plural');
+                    likeCount.textContent = data.likes;
+                    likePlural.textContent = data.likes === 1 ? '' : 's';
+                    
+                    // Add a nice animation
+                    button.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        button.style.transform = 'scale(1)';
+                    }, 150);
+                } else {
+                    // Show error message in a nicer way
+                    showNotification('Error liking post: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Error liking post', 'error');
+            })
+            .finally(() => {
+                // Remove loading state and re-enable button
+                button.classList.remove('loading');
+                setTimeout(() => {
+                    button.disabled = false;
+                }, 500);
+            });
+        }
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'error' ? '#dc3545' : '#28a745'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                z-index: 1001;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
 </body>
 </html>
